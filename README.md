@@ -28,7 +28,7 @@ Built by **Team ByteBenders** for **TeknoFest Pakistan 4.0 · TechXAI 2026 · Vi
 
 | Resource | Link |
 |---|---|
-| **Live app** | `https://<your-site>.netlify.app` ← *replace after deploy* |
+| **Live app** | `https://borrowboardbybytebenders.netlify.app/` ← *replace after deploy* |
 | **Source code** | `https://github.com/<your-username>/borrowboard` |
 | **AI log** | [AI_LOG.md](AI_LOG.md) |
 
