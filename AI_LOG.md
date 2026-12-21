@@ -212,3 +212,8 @@ and horizontal overflow at 360px.
 **Checkpoint:** `npm run test` passed 31/31 (4 new regression tests for the card action per viewer,
 including step 5). `npm run build` passed (tsc strict + vite, 271 kB JS / 85 kB gzip). The judge script
 passed all 10 steps plus 4 extra checks in both dev and production, with 0 console errors or warnings.
+
+## Stretch — Due-soon reminders + Nudge (11:50)
+- **Prompt intent:** A 15-minute, add-only task: no refactors, no style changes, reuse existing components. Claude added a pure `domain/reminders.ts` (loans due in ≤ 2 days or overdue, phrasing, nudge text) with 2 tests, and a `DueSoonBanner` at the top of My Stuff for both owner and borrower.
+- **Nudge:** Owners get a Nudge sheet with an editable, friendly pre-written message (borrower, item, due date), plus Copy (clipboard, with a toast on failure) and Send on WhatsApp (`https://wa.me/?text=` + encoded message, no phone number).
+- **Checks:** 33/33 tests and the build pass. The banner wasn't checked in a browser; we'll check it by hand.

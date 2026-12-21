@@ -7,6 +7,7 @@ import { useToday } from '../lib/useToday';
 import { buildItemView } from '../store/selectors';
 import { useBoard } from '../store/useBoard';
 import { useUi } from '../store/useUi';
+import { DueSoonBanner } from '../components/DueSoonBanner';
 import { ItemCard } from '../components/ItemCard';
 import { LoanRow, RequestRow } from '../components/Rows';
 import { Button, buttonClass } from '../components/ui/Button';
@@ -191,6 +192,8 @@ export default function MyStuff() {
         <h1 className="font-serif text-xl text-ink md:text-2xl">My Stuff</h1>
         <p className="mt-1 text-ink-soft">What you've lent, what you've borrowed, and what's overdue.</p>
       </header>
+
+      <DueSoonBanner />
 
       <div role="tablist" aria-label="My Stuff" onKeyDown={onKey} className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto border-b border-line px-4 md:mx-0 md:px-0">
         {TABS.map((t) => {
