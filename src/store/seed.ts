@@ -1,7 +1,7 @@
 /**
  * Demo data, generated RELATIVE TO TODAY by replaying real transitions, so it can
  * never contain a state the rules would reject. Always includes: 1 overdue loan,
- * 2 active loans, 2 pending requests, returned history and a declined request.
+ * 3 active loans, 3 pending requests, returned history and a declined request.
  */
 import { addDaysISO, atLocalHour } from '../lib/dates';
 import {
@@ -42,6 +42,8 @@ export function createSeed(base: Ctx): Seed {
   const hamza = run(addUser(data, { name: 'Hamza Raza', dept: 'Mechanical Eng.' }, at(-30)));
   const zainab = run(addUser(data, { name: 'Zainab Ali', dept: 'Chemistry' }, at(-30)));
   const usman = run(addUser(data, { name: 'Usman Tariq', dept: 'Computer Science' }, at(-30)));
+  const madiha = run(addUser(data, { name: 'Madiha Shahid', dept: 'Physics' }, at(-28)));
+  const wariha = run(addUser(data, { name: 'Wariha', dept: 'Mathematics' }, at(-28)));
 
   const list = (input: ItemInput, offset: number) => run(addItem(data, input, at(offset)));
   const casio = list({ name: 'Casio fx-991ES Plus', category: 'Electronics', ownerId: ayesha, condition: 'Good', description: 'Scientific calculator, allowed in most exams. Fresh battery.' }, -25);
@@ -56,6 +58,9 @@ export function createSeed(base: Ctx): Seed {
   list({ name: 'Extension board', category: 'Everyday', ownerId: zainab, condition: 'Good', description: '4 sockets, 3 m cable.' }, -17);
   list({ name: 'Scientific notebook pack', category: 'Stationery', ownerId: bilal, condition: 'New', description: 'Three unused graph-ruled notebooks.' }, -16);
   const racket = list({ name: 'Badminton racket', category: 'Sports', ownerId: hamza, condition: 'Good' }, -15);
+  const headphones = list({ name: 'Wired headphones', category: 'Electronics', ownerId: madiha, condition: 'Good', description: '3.5 mm jack, good for library video lectures.' }, -14);
+  list({ name: 'Physics lab manual', category: 'Books', ownerId: madiha, condition: 'Used' }, -14);
+  const paddles = list({ name: 'Table tennis paddles (pair)', category: 'Sports', ownerId: wariha, condition: 'Good', description: 'Two paddles and three balls.' }, -13);
 
   /** Borrower asks on day `askedOn`, owner approves the same afternoon. */
   const lend = (itemId: ID, borrowerId: ID, ownerId: ID, askedOn: number, due: number, note?: string): ID => {
@@ -77,10 +82,12 @@ export function createSeed(base: Ctx): Seed {
   // Active loans.
   lend(arduino, zainab, bilal, -2, 4, 'Need it for the embedded lab project.');
   lend(powerBank, bilal, usman, -1, 1);
+  lend(headphones, wariha, madiha, -3, 5, 'For the online maths lectures.');
 
   // Pending requests.
   run(requestItem(data, { itemId: casio, borrowerId: bilal, dueDate: addDaysISO(T, 2), note: 'Quiz on Thursday — will return right after.' }, at(0, 9)));
   run(requestItem(data, { itemId: labCoat, borrowerId: usman, dueDate: addDaysISO(T, 5), note: 'Chem lab this week, mine is torn.' }, at(-1, 16)));
+  run(requestItem(data, { itemId: paddles, borrowerId: madiha, dueDate: addDaysISO(T, 3), note: 'Friendly match after classes.' }, at(0, 11)));
 
   // A declined request, for a realistic timeline.
   const ask = run(requestItem(data, { itemId: racket, borrowerId: zainab, dueDate: addDaysISO(T, -4) }, at(-7, 11)));

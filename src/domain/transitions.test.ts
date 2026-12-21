@@ -115,14 +115,14 @@ describe('edit & delete (judge step 9)', () => {
 });
 
 describe('seed', () => {
-  it('builds relative to today with 1 overdue, 2 lent, 2 pending and returned history', () => {
+  it('builds relative to today with 1 overdue, 3 lent, 3 pending and returned history', () => {
     const seed = createSeed(fixedCtx());
     const statuses = seed.items.map((i) => deriveItemStatus(i.id, seed.requests, TODAY));
-    expect(seed.users).toHaveLength(5);
-    expect(seed.items).toHaveLength(12);
+    expect(seed.users).toHaveLength(7);
+    expect(seed.items).toHaveLength(15);
     expect(statuses.filter((s) => s === 'overdue')).toHaveLength(1);
-    expect(statuses.filter((s) => s === 'lent')).toHaveLength(2);
-    expect(seed.requests.filter((r) => r.status === 'pending')).toHaveLength(2);
+    expect(statuses.filter((s) => s === 'lent')).toHaveLength(3);
+    expect(seed.requests.filter((r) => r.status === 'pending')).toHaveLength(3);
     expect(seed.requests.filter((r) => r.status === 'returned').length).toBeGreaterThanOrEqual(3);
     expect(seed.items.some((i) => /test calculator/i.test(i.name))).toBe(false);
     expect(seed.users.some((u) => u.id === seed.currentUserId)).toBe(true);

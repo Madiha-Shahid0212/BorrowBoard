@@ -79,7 +79,7 @@ export function Modal({ open, onClose, title, description, children, variant = '
   const isSheet = variant === 'sheet';
   return createPortal(
     <div className={`fixed inset-0 z-50 flex justify-center ${isSheet ? 'items-end md:items-center' : 'items-center px-4'}`}>
-      <div className="absolute inset-0 animate-fade-in bg-[rgba(46,39,35,0.32)]" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 animate-fade-in bg-[var(--backdrop)]" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}
         role={role}

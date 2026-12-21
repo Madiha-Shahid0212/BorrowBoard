@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RotateCcw, Settings } from 'lucide-react';
+import { Moon, RotateCcw, Settings, Sun } from 'lucide-react';
+import { setTheme, useTheme } from '../lib/theme';
 import { useBoard } from '../store/useBoard';
 import { toast } from '../store/useUi';
 import { ConfirmDialog } from './ui/ConfirmDialog';
@@ -11,6 +12,7 @@ export function SettingsMenu() {
   const navigate = useNavigate();
   const { open, setOpen, close, rootRef, triggerRef } = usePopover();
   const [confirming, setConfirming] = useState(false);
+  const theme = useTheme();
 
   return (
     <div ref={rootRef} className="relative">
@@ -41,6 +43,15 @@ export function SettingsMenu() {
           >
             <RotateCcw aria-hidden size={16} className="text-ink-soft" />
             Reset demo data
+          </button>
+          {/* On narrow screens the theme switch lives here, so the top bar fits at 360px. */}
+          <button
+            type="button"
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            className="flex min-h-11 w-full items-center gap-2.5 rounded px-2.5 text-left text-sm font-medium text-ink hover:bg-sand md:hidden"
+          >
+            {theme === 'dark' ? <Sun aria-hidden size={16} className="text-ink-soft" /> : <Moon aria-hidden size={16} className="text-ink-soft" />}
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </button>
         </div>
       )}

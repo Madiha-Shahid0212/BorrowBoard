@@ -65,7 +65,7 @@ export default function Inbox() {
         )}
       </Section>
 
-      <Section title="Your requests" count={outgoing.filter((r) => r.status === 'pending').length}>
+      <Section title="Your requests" count={outgoing.length} hint={outgoing.length ? `${outgoing.filter((r) => r.status === 'pending').length} still pending` : undefined}>
         {outgoing.length === 0 ? (
           <EmptyState icon={Send} title="You haven't asked for anything yet" action={<Link to="/" className={buttonClass('secondary')}>Browse the board</Link>}>
             Find something on the board and tap Request.

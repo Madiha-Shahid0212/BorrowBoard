@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { addDaysISO, formatShortDate } from '../lib/dates';
 import { useToday } from '../lib/useToday';
 import { useBoard } from '../store/useBoard';
-import { useUser } from '../store/selectors';
+import { useMe, useUser } from '../store/selectors';
+import { notify } from '../store/useNotify';
 import { toast } from '../store/useUi';
 import type { Item } from '../domain/types';
 import { DueDateField } from './DueDateField';
@@ -15,6 +16,7 @@ import { Modal } from './ui/Modal';
 export function RequestSheet({ item, onClose }: { item: Item; onClose: () => void }) {
   const today = useToday();
   const owner = useUser(item.ownerId);
+  const me = useMe();
   const requestItem = useBoard((s) => s.requestItem);
   const setCurrentUser = useBoard((s) => s.setCurrentUser);
   const [dueDate, setDueDate] = useState(() => addDaysISO(today, 3));
@@ -31,8 +33,13 @@ export function RequestSheet({ item, onClose }: { item: Item; onClose: () => voi
       return;
     }
     onClose();
-    toast.success(`Request sent to ${ownerFirst}`, {
-      body: `It's waiting in ${ownerFirst}'s Inbox. Return by ${formatShortDate(dueDate)} once approved.`,
+    const meFirst = me?.name.split(' ')[0] ?? 'Someone';
+    const by = `return by ${formatShortDate(dueDate)}`;
+    notify({
+      kind: 'request',
+      itemId: item.id,
+      slip: `${meFirst} requested ${ownerFirst}'s ${item.name} · ${by}`,
+      notes: [{ to: item.ownerId, text: `${meFirst} requested your ${item.name} · ${by}` }],
       action: {
         label: `Switch to ${ownerFirst} to approve`,
         run: () => {

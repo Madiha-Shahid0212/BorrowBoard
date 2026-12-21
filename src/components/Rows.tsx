@@ -7,6 +7,7 @@ import { useToday } from '../lib/useToday';
 import { isOverdue } from '../domain/rules';
 import type { BorrowRequest, ID } from '../domain/types';
 import { useBoard } from '../store/useBoard';
+import { notify } from '../store/useNotify';
 import { toast } from '../store/useUi';
 import { StatusStamp } from './StatusStamp';
 import { Avatar } from './ui/Avatar';
@@ -52,25 +53,30 @@ export function DecisionButtons({ request }: { request: BorrowRequest }) {
   const approveRequest = useBoard((s) => s.approveRequest);
   const declineRequest = useBoard((s) => s.declineRequest);
   const requests = useBoard((s) => s.requests);
+  const items = useBoard((s) => s.items);
   const today = useToday();
   const { first } = useNames();
   const [declining, setDeclining] = useState(false);
   const [reason, setReason] = useState('');
   const borrower = first(request.borrowerId);
 
+  const itemName = items.find((i) => i.id === request.itemId)?.name ?? 'an item';
+  const owner = first(request.ownerId);
+
   const approve = () => {
-    const others = requests.filter((r) => r.itemId === request.itemId && r.status === 'pending' && r.id !== request.id).length;
+    const others = requests.filter((r) => r.itemId === request.itemId && r.status === 'pending' && r.id !== request.id);
     const result = approveRequest(request.id);
     if (!result.ok) return toast.error("Couldn't approve", { body: result.reason });
-    const late = request.dueDate < today;
-    toast.success(`Approved — lent to ${borrower}`, {
-      body: [
-        late ? `Due ${formatShortDate(request.dueDate)} — already overdue.` : `Due ${formatShortDate(request.dueDate)}.`,
-        others > 0 ? `${plural(others, 'other request')} declined automatically.` : '',
-        'Mark it returned when it comes back.',
-      ]
-        .filter(Boolean)
-        .join(' '),
+    const due = `due ${formatShortDate(request.dueDate)}${request.dueDate < today ? ' — already overdue' : ''}`;
+    notify({
+      kind: 'approved',
+      itemId: request.itemId,
+      slip: `${owner} approved ${borrower}'s request for ${itemName} · ${due}${others.length ? ` · ${plural(others.length, 'other request')} declined` : ''}`,
+      notes: [
+        { to: request.borrowerId, text: `${owner} approved your request for ${itemName} · ${due}` },
+        // Everyone else who asked hears it was lent out (their requests were auto-declined).
+        ...others.map((r) => ({ to: r.borrowerId, text: `${itemName} was lent to ${borrower}, so your request was declined` })),
+      ],
     });
   };
 
@@ -78,7 +84,12 @@ export function DecisionButtons({ request }: { request: BorrowRequest }) {
     const result = declineRequest(request.id, reason);
     setDeclining(false);
     if (!result.ok) return toast.error("Couldn't decline", { body: result.reason });
-    toast.success(`Declined ${borrower}'s request`, { body: `${borrower} will see it under My requests.` });
+    notify({
+      kind: 'declined',
+      itemId: request.itemId,
+      slip: `${owner} declined ${borrower}'s request for ${itemName}`,
+      notes: [{ to: request.borrowerId, text: `${owner} declined your request for ${itemName}` }],
+    });
   };
 
   return (
@@ -119,12 +130,11 @@ export function DecisionButtons({ request }: { request: BorrowRequest }) {
 export function useMarkReturned() {
   const markReturned = useBoard((s) => s.markReturned);
   const items = useBoard((s) => s.items);
-  const { first } = useNames();
   return (itemId: ID, borrowerId: ID) => {
     const result = markReturned(itemId);
     if (!result.ok) return toast.error("Couldn't mark it returned", { body: result.reason });
     const name = items.find((i) => i.id === itemId)?.name ?? 'The item';
-    toast.success(`“${name}” is back and available`, { body: `${first(borrowerId)}'s loan moved to past loans.` });
+    notify({ kind: 'returned', itemId, slip: `${name} was marked returned`, notes: [{ to: borrowerId, text: `${name} was marked returned` }] });
   };
 }
 

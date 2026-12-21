@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { addDaysISO, formatShortDate } from '../lib/dates';
 import { useToday } from '../lib/useToday';
 import { useBoard } from '../store/useBoard';
-import { toast } from '../store/useUi';
+import { notify } from '../store/useNotify';
 import type { Item } from '../domain/types';
 import { DueDateField } from './DueDateField';
 import { Button } from './ui/Button';
@@ -34,17 +34,15 @@ export function LendSheet({ item, onClose }: { item: Item; onClose: () => void }
       setError({ date: result.reason });
       return;
     }
-    const name = users.find((u) => u.id === borrowerId)?.name ?? 'them';
+    const first = (id: string) => users.find((u) => u.id === id)?.name.split(' ')[0] ?? 'Someone';
     onClose();
-    if (dueDate < today) {
-      toast.success(`Lent to ${name} — already overdue`, {
-        body: `It was due ${formatShortDate(dueDate)}, so it's flagged Overdue for you both. Mark it returned when it's back.`,
-      });
-    } else {
-      toast.success(`Lent to ${name}, due ${formatShortDate(dueDate)}`, {
-        body: "It's on your Lent out list. Mark it returned when it comes back.",
-      });
-    }
+    const by = `return by ${formatShortDate(dueDate)}${dueDate < today ? ' — already overdue' : ''}`;
+    notify({
+      kind: 'lent',
+      itemId: item.id,
+      slip: `${first(item.ownerId)} lent ${item.name} to ${first(borrowerId)} · ${by}`,
+      notes: [{ to: borrowerId, text: `${first(item.ownerId)} lent you ${item.name} · ${by}` }],
+    });
   };
 
   return (

@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from 'react';
 
 export function Card({ className = '', ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`rounded-card border border-line bg-card ${className}`} {...rest} />;
+  return <div className={`rounded-card border border-line bg-[var(--card-veil)] ${className}`} {...rest} />;
 }
 
 /** Dashed "ticket stub" perforation with punched notches at both ends. */

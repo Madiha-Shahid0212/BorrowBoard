@@ -51,7 +51,7 @@ export function ItemCard({ view }: { view: ItemView }) {
   const isOwner = item.ownerId === meId;
 
   return (
-    <Card className="flex flex-col transition-colors duration-150 hover:border-ink-faint">
+    <Card className="card-lift flex flex-col hover:border-ink-faint">
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded bg-sand text-ink-soft">

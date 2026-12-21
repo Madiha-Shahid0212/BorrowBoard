@@ -5,6 +5,7 @@ import { dueSoonLoans, dueSoonPhrase, nudgeMessage } from '../domain/reminders';
 import type { BorrowRequest } from '../domain/types';
 import { useToday } from '../lib/useToday';
 import { useBoard } from '../store/useBoard';
+import { notify } from '../store/useNotify';
 import { toast } from '../store/useUi';
 import { StatusStamp } from './StatusStamp';
 import { Button, buttonClass } from './ui/Button';
@@ -49,7 +50,14 @@ function NudgeSheet({ loan, onClose }: { loan: BorrowRequest; onClose: () => voi
           target="_blank"
           rel="noopener noreferrer"
           className={buttonClass('primary')}
-          onClick={() => toast.success('Opening WhatsApp', { body: `Pick ${first(loan.borrowerId)} and hit send.` })}
+          onClick={() =>
+            notify({
+              kind: 'nudge',
+              itemId: loan.itemId,
+              slip: `Nudge sent to ${first(loan.borrowerId)} about ${item?.name ?? 'the item'} · pick them in WhatsApp and hit send`,
+              notes: [{ to: loan.borrowerId, text: `${first(loan.ownerId)} nudged you about ${item?.name ?? 'an item'} · ${dueSoonPhrase(loan.dueDate, today)}` }],
+            })
+          }
         >
           <MessageCircle aria-hidden size={16} strokeWidth={2} />
           Send on WhatsApp

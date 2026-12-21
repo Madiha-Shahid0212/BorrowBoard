@@ -13,6 +13,8 @@
   --clay: #b0664a;
   --clay-deep: #8e4e37;
   --blush: #e9d3c6;
+  /* --card at 92% so the background shows through cards a little. */
+  --card-veil: rgb(251 248 243 / 0.92);
 
   --st-available: #4c6848;
   --st-available-bg: #e5ecdf;
@@ -26,6 +28,46 @@
   --st-returned-bg: #e4e7ea;
   --st-declined: #6e625a;
   --st-declined-bg: #ede4d8;
+
+  --shadow-sheet: 0 8px 24px -12px rgba(46, 39, 35, 0.18);
+  --backdrop: rgba(46, 39, 35, 0.32);
+  --bg-trail-opacity: 0.2;
+  --bg-doodle-opacity: 0.09;
+}
+
+/* Dark mode: same tokens, warm low-light values. Set on <html> by the inline script in index.html. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #1c1815;
+  --card: #252019;
+  --sand: #2e2720;
+  --line: #3a3129;
+  --ink: #ede4d8;
+  --ink-soft: #b8aa9c;
+  /* #857869 was 3.4–3.8:1 on card/sand; lifted to pass AA (4.5–5.0:1). */
+  --ink-faint: #9a8d7d;
+  --clay: #d08a6c;
+  --clay-deep: #e3a285;
+  --blush: #3a2a22;
+  --card-veil: rgb(37 32 25 / 0.92);
+
+  --st-available: #a9c39f;
+  --st-available-bg: #26302a;
+  --st-requested: #ddb873;
+  --st-requested-bg: #33291a;
+  --st-lent: #d7b9a3;
+  --st-lent-bg: #33271f;
+  --st-overdue: #ee9b86;
+  --st-overdue-bg: #3a211b;
+  --st-returned: #b4bec9;
+  --st-returned-bg: #262a2f;
+  --st-declined: #b8aa9c;
+  --st-declined-bg: #2e2720;
+
+  --shadow-sheet: 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+  --backdrop: rgba(0, 0, 0, 0.55);
+  --bg-trail-opacity: 0.16;
+  --bg-doodle-opacity: 0.06;
 }
 
 @layer base {
@@ -59,7 +101,114 @@
   }
 }
 
+/* Subtle motion only; skipped entirely for reduced-motion users. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-lift {
+    transition: transform 180ms ease-out, border-color 150ms ease-out;
+  }
+  .card-lift:hover {
+    transform: translateY(-2px);
+  }
+  .stamp-pop {
+    animation: stamp-pop 180ms ease-out;
+  }
+  .page-in {
+    animation: page-in 180ms ease-out;
+  }
+}
+
+/* `scale` (not transform) so the stamp keeps its -2deg tilt while popping. */
+@keyframes stamp-pop {
+  from {
+    scale: 1.1;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Animated background (AnimatedBackground.tsx). Static unless motion is OK. */
+.bg-trail {
+  stroke: var(--clay);
+  stroke-opacity: var(--bg-trail-opacity);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 7;
+}
+.bg-doodle {
+  opacity: var(--bg-doodle-opacity);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bg-trail {
+    animation: trail-flow 4s linear infinite;
+  }
+  .bg-doodle {
+    will-change: transform;
+    animation: doodle-drift var(--dur) ease-in-out infinite alternate;
+  }
+}
+@keyframes trail-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes doodle-drift {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+  }
+}
+
+/* Notification slips: fade by default; slide from the top (mobile) or right (desktop) when motion is OK. */
+.slip-in {
+  animation: page-in 200ms ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slip-in {
+    animation-name: slip-down;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  .slip-in {
+    animation-name: slip-left;
+  }
+}
+@keyframes slip-down {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes slip-left {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* Keep the slip's plain fade (no movement) even with the global motion cut below. */
+  .slip-in {
+    animation-duration: 200ms !important;
+  }
   *,
   *::before,
   *::after {

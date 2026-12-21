@@ -1,8 +1,10 @@
 ﻿import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ChartColumn, Inbox, LayoutGrid, Package, Search, type LucideIcon } from 'lucide-react';
 import { useInboxCount } from '../store/selectors';
+import { NotificationBell, SlipPanel, SoundToggle } from './Notifications';
 import { SheetHost } from './SheetHost';
 import { SettingsMenu } from './SettingsMenu';
+import { ThemeToggle } from './ThemeToggle';
 import { UserSwitcher } from './UserSwitcher';
 import { Toaster } from './ui/Toaster';
 
@@ -71,7 +73,10 @@ function TopBar() {
         <SearchBox id="search-desktop" className="hidden max-w-md flex-1 md:block" />
         <div className="ml-auto flex items-center gap-1 md:gap-2">
           <UserSwitcher />
+          <SoundToggle className="hidden md:inline-flex" />
           <SettingsMenu />
+          <ThemeToggle className="hidden md:inline-flex" />
+          <NotificationBell />
         </div>
       </div>
       <div className="px-4 pb-2.5 md:hidden">
@@ -141,6 +146,7 @@ function BottomTabs({ inbox }: { inbox: number }) {
 
 export function AppShell() {
   const inbox = useInboxCount();
+  const { pathname } = useLocation();
   return (
     <div className="min-h-dvh">
       <a href="#main" className="sr-only z-50 rounded bg-card px-3 py-2 focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
@@ -150,12 +156,15 @@ export function AppShell() {
       <div className="mx-auto flex max-w-content gap-8 px-4 md:px-8">
         <SideNav inbox={inbox} />
         <main id="main" className="min-w-0 flex-1 pb-28 pt-6 md:pb-16 md:pt-8">
-          <Outlet />
+          <div key={pathname} className="page-in">
+            <Outlet />
+          </div>
         </main>
       </div>
       <BottomTabs inbox={inbox} />
       <SheetHost />
       <Toaster />
+      <SlipPanel />
     </div>
   );
 }

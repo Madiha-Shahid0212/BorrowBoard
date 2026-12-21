@@ -44,7 +44,7 @@ export default {
         card: '12px',
       },
       boxShadow: {
-        sheet: '0 8px 24px -12px rgba(46,39,35,.18)',
+        sheet: 'var(--shadow-sheet)',
       },
       maxWidth: {
         content: '1200px',

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { hasOpenRequests, MAX_NAME, validateItemName } from '../domain/rules';
+import { MAX_NAME, validateItemName } from '../domain/rules';
 import { CATEGORIES, CONDITIONS, type Category, type Condition, type Item } from '../domain/types';
 import { useBoard } from '../store/useBoard';
 import { toast, useUi } from '../store/useUi';
@@ -7,23 +7,23 @@ import { Button } from './ui/Button';
 import { Field, Input, Select, Textarea } from './ui/Field';
 import { Modal } from './ui/Modal';
 
-/** List a new item, or edit one (owner only). Owner defaults to whoever is acting. */
+/** List a new item (owned by whoever is acting), or edit one (owner only). */
 export function ItemForm({ item, onClose }: { item?: Item; onClose: () => void }) {
   const users = useBoard((s) => s.users);
   const currentUserId = useBoard((s) => s.currentUserId);
-  const requests = useBoard((s) => s.requests);
   const addItem = useBoard((s) => s.addItem);
   const editItem = useBoard((s) => s.editItem);
   const openSheet = useUi((s) => s.openSheet);
 
   const [name, setName] = useState(item?.name ?? '');
   const [category, setCategory] = useState<Category | ''>(item?.category ?? '');
-  const [ownerId, setOwnerId] = useState(item?.ownerId ?? currentUserId);
   const [condition, setCondition] = useState<Condition | ''>(item?.condition ?? '');
   const [description, setDescription] = useState(item?.description ?? '');
   const [errors, setErrors] = useState<{ name?: string; category?: string; form?: string }>({});
 
-  const ownerLocked = item ? hasOpenRequests(requests, item.id) : false;
+  // The owner is always whoever is acting (or the item's existing owner when editing); there's no picker.
+  const ownerId = item?.ownerId ?? currentUserId;
+  const owner = users.find((u) => u.id === ownerId);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -48,12 +48,9 @@ export function ItemForm({ item, onClose }: { item?: Item; onClose: () => void }
       toast.success('Changes saved', { body: `“${trimmed}” is up to date.` });
       return;
     }
-    const mine = ownerId === currentUserId;
     toast.success(`Listed “${trimmed}”`, {
-      body: mine
-        ? 'It’s on the board for everyone to request — or lend it to someone directly.'
-        : `Listed under ${users.find((u) => u.id === ownerId)?.name ?? 'its owner'}.`,
-      action: mine ? { label: 'Lend it now', run: () => openSheet({ kind: 'lend', itemId: result.id }) } : undefined,
+      body: `Listed under ${owner?.name ?? 'you'}. It’s on the board for everyone to request — or lend it to someone directly.`,
+      action: { label: 'Lend it now', run: () => openSheet({ kind: 'lend', itemId: result.id }) },
     });
   };
 
@@ -112,21 +109,6 @@ export function ItemForm({ item, onClose }: { item?: Item; onClose: () => void }
             )}
           </Field>
         </div>
-        <Field
-          label="Owner"
-          hint={ownerLocked ? "Can't change while it has a pending request or is lent out." : 'Defaults to whoever you’re acting as.'}
-        >
-          {({ id, describedBy }) => (
-            <Select id={id} value={ownerId} disabled={ownerLocked} aria-describedby={describedBy} onChange={(e) => setOwnerId(e.target.value)}>
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                  {u.id === currentUserId ? ' (you)' : ''}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
         <Field label="Description (optional)">
           {({ id }) => (
             <Textarea
