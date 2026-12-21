@@ -49,6 +49,19 @@ export default {
       maxWidth: {
         content: '1200px',
       },
+      keyframes: {
+        'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+        'sheet-up': { from: { transform: 'translateY(100%)' }, to: { transform: 'translateY(0)' } },
+        'toast-in': {
+          from: { opacity: '0', transform: 'translateY(8px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 180ms ease-out',
+        'sheet-up': 'sheet-up 220ms ease-out',
+        'toast-in': 'toast-in 200ms ease-out',
+      },
     },
   },
   plugins: [],

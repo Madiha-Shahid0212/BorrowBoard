@@ -109,3 +109,106 @@ renders them.
 
 **Checkpoint:** `npm run test` passed 27/27, and `npm run build` passed (tsc strict + vite, 178 kB JS /
 57 kB gzip).
+
+---
+
+## Phase 2 — Core UI on top of the store (11:22 – 11:45)
+
+**Prompt intent:** Build the whole lending loop as screens, in an order that kept the app runnable after
+each step:
+1. App shell
+2. UI primitives
+3. Board
+4. Card actions
+5. Request and Lend sheets
+6. Inbox
+7. My Stuff
+8. Item detail
+9. Settings and NotFound
+10. Empty states everywhere
+
+We required the Campus Ledger design rules from CLAUDE.md §5 (no gradients, no emoji, no glassmorphism),
+and every toast had to point to the next step. Then Claude had to *run the judge script itself* in a
+fresh browser and report pass/fail per step.
+
+**What Claude produced:**
+- **Shell.** Top bar with the italic serif wordmark, search kept in the URL, an "Acting as" switcher (with
+  "Add person", which switches to the new person straight away) and a settings menu with "Reset demo
+  data". Left nav on desktop and a bottom tab bar on mobile, with an Inbox badge.
+- **Primitives.** Button, IconButton, StatusStamp (rotated mono rubber stamp: colour + icon + text),
+  Avatar (muted tint from `hue`), Card with a perforated ticket-stub divider, Field/Input/Select/Textarea
+  with labels, `aria-describedby` and errors, EmptyState, and an `aria-live` Toaster.
+- **Modal.** Bottom sheet on mobile and dialog on desktop, with a focus trap, Esc to close, focus
+  restored on close, and a modal stack so only the top one reacts.
+- **Board.** Borrow-card grid, live search, category chips, an "Available now" switch, a result count and
+  Clear filters, all in the URL. "List an item" opens ItemForm, and the success toast offers **Lend it
+  now**.
+- **One contextual action per card:** "Lend to…" (+ Edit icon) for the owner, Request, Cancel request,
+  a disabled "Lent out · due 24 Dec" for others, "Review N requests", or Mark returned.
+- **RequestSheet and LendSheet.** Date input with **no `min`**, chips Tomorrow / 3 days / 1 week, and an
+  inline warning when the date is in the past. After a request, the toast says "Request sent to Mehwish"
+  with a **"Switch to Mehwish to approve"** action that switches user and opens the Inbox.
+- **Inbox.** Overdue loans, "Waiting for you" (Approve / Decline with an optional reason) and "Your
+  requests", labelled *Pending*.
+- **My Stuff.** Five tabs with counts. With no tab in the URL it opens the first non-empty tab, so B lands
+  on Borrowed and A on Overdue. Overdue shows "N days late" in brick, for owner and borrower alike.
+  Returned loans sit in a collapsed **Past loans** section.
+- **Item detail.** Big stamp, owner, borrower, due date, actions, pending requests with approve/decline,
+  and a history timeline. Edit, and Delete with a confirm that warns when the item is lent. Unknown ids
+  show "This item was removed".
+- **Other pages.** NotFound, plus a placeholder Campus page that still offers a way back.
+- **`src/domain/viewer.ts`.** `primaryFor()`, the card-action logic moved into a pure function so it is
+  unit-tested.
+
+**How the judge script was run:** Claude wrote a dependency-free Node script (in its scratch folder, not
+the repo) that drives headless Chrome over the DevTools protocol:
+- a **brand-new browser profile** each run
+- names never used before: *Mehwish Qadir*, *Faraz Siddiqui*, *Noor Fatima*
+- clicks and typing through the real UI, plus real page reloads
+- every console error and warning collected
+- screenshots at 1280px and 360px
+
+It ran against both the dev server (React warnings show only in dev) and the production build. It also
+checks deep-route refresh, the "item removed" state, the focus trap and Esc, the lent-item delete warning,
+and horizontal overflow at 360px.
+
+| Step | Result |
+|---|---|
+| 1 Add "Test Calculator" | PASS |
+| 2 Search "calc" + category | PASS (shown in Electronics, hidden in Books) |
+| 3 B requests, future date | PASS (Pending; date input has no `min`) |
+| 4 A approves | PASS (stamp "Lent · due 24 Dec") |
+| 5 C tries to request | PASS (no Request on card or detail; hidden under "Available now") |
+| 6 B's Borrowed | PASS |
+| 7 Lend to B with past date | PASS ("Overdue · 3 days"; Overdue tab for A and B) |
+| 8 Mark returned | PASS ("Available · returned today"; gone from B's Borrowed) |
+| 9 Edit, delete, refresh | PASS (rename persisted; deleted item stays gone) |
+| 10 Refresh | PASS |
+| Console errors/warnings | 0 (dev and prod) |
+
+**What we reviewed / changed / rejected and why:**
+- **Past loans collapsed by default.** Step 8 expects the item to leave B's Borrowed list. An open
+  history list in the same tab could read as "still borrowed" to a judge skimming.
+- **No pronouns in microcopy.** CLAUDE.md suggests "She'll see it in her Inbox", but users are typed in
+  live and we can't know anyone's pronouns. Changed to "It's waiting in Mehwish's Inbox."
+- **Smart default tab on My Stuff.** It opens the first tab that has something in it, which cuts a click
+  from steps 6 and 7.
+- *(Team: add your own review notes here.)*
+
+**Bugs caught:**
+- **React Router v7 future-flag warnings.** Only visible in dev, and found by the console collector.
+  Fixed by opting in to `v7_startTransition` and `v7_relativeSplatPath`. Zero warnings now.
+- **Stamps wrapped onto two lines** ("OVERDUE · 3 / DAYS"), then **overflowed narrow cards**. Both found
+  in screenshots. Fixed with `whitespace-nowrap` and by moving the category label above the name.
+- **Tailwind 3 can't apply opacity to CSS-variable colours** (`bg-ink/30`). The modal backdrop would have
+  been invisible. Replaced with an explicit rgba.
+- **Zustand v5 re-render trap.** A selector that returns a new array every time loops forever. All
+  selectors return stored references or numbers, and derived lists are built with `useMemo`.
+- **Duplicate DOM ids.** The desktop and mobile search boxes both had `id="board-search"`.
+- **"3 days late" shown twice** on overdue rows (stamp + text). Removed the repeat.
+- **Test artifact, not an app bug.** Focus restoration first "failed" because a programmatic `.click()`
+  doesn't focus the button. The test now focuses first, as a real click does.
+
+**Checkpoint:** `npm run test` passed 31/31 (4 new regression tests for the card action per viewer,
+including step 5). `npm run build` passed (tsc strict + vite, 271 kB JS / 85 kB gzip). The judge script
+passed all 10 steps plus 4 extra checks in both dev and production, with 0 console errors or warnings.

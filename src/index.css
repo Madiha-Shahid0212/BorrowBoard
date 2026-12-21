@@ -49,6 +49,16 @@
   }
 }
 
+@layer utilities {
+  /* Horizontally scrollable rows (chips, tabs) without a visible scrollbar. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
